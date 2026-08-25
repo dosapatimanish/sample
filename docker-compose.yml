@@ -1,0 +1,40 @@
+services:
+  sample-app:
+    image: sample-app:latest
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:oracle:thin:@sample-oracle:1521/sampledb
+      SPRING_DATASOURCE_USERNAME: sampleapp
+      SPRING_DATASOURCE_PASSWORD: samplepassword
+    depends_on:
+      - sample-oracle
+    restart: on-failure
+
+  sample-postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5433:5432"
+    volumes:
+      - sample-postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: sampleuser
+      POSTGRES_PASSWORD: samplepassword
+      POSTGRES_DB: sampledb
+  
+  sample-oracle:
+    image: gvenzl/oracle-free:23-slim
+    ports:
+      - "1534:1521"
+    environment:
+      ORACLE_PASSWORD: samplepassword
+      ORACLE_DATABASE: sampledb
+      APP_USER: sampleapp
+      APP_USER_PASSWORD: samplepassword
+    volumes:
+      - sample-oracle-data:/opt/oracle/oradata
+
+volumes:
+  sample-postgres-data:
+  sample-oracle-data:
